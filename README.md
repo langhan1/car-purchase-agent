@@ -1,0 +1,18 @@
+# 汽车购置推荐智能助手
+
+基于 LangChain + RAG + Agent + MCP 的汽车购置问答助手。
+
+## 技术栈
+- Python / LangChain / DashScope Embedding
+- InMemoryVectorStore / Streamlit / MCP
+
+## 功能
+- 本地知识库 RAG 检索
+- 知识库优先、MCP 联网兜底
+- 多会话持久化
+- 支持知识库上传/删除/重建
+
+## 运行
+```bash
+pip install -r requirements.txt
+streamlit run 汽车项目.py
