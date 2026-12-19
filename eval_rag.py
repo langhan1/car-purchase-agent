@@ -1,6 +1,7 @@
 # eval_rag.py
 import os
 import json
+import datetime
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -103,7 +104,8 @@ kb_total = sum(1 for x in questions if x["type"] == "kb")
 kb_hit = 0
 web_trigger = 0
 
-realtime_words = ["最新", "2026", "降价", "补贴", "政策", "上市", "报价", "口碑", "今天", "当前", "近期"]
+current_year = str(datetime.datetime.now().year)
+realtime_words = ["最新", current_year, "降价", "补贴", "政策", "上市", "报价", "口碑", "今天", "当前", "近期"]
 
 print("\n=== 检索结果（阈值 0.55 + 实时词兜底）===")
 for item in questions:

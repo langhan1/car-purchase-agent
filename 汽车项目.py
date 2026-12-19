@@ -156,7 +156,8 @@ def search_car_knowledge(query: str) -> str:
     Returns:
         返回知识库中检索到的相关资料；如果返回"知识库中未检索到相关内容"，才需要改用联网搜索工具
     """
-    realtime_words = ["最新", "2026", "降价", "补贴", "政策", "上市", "报价", "口碑", "今天", "当前", "近期"]
+    current_year = str(datetime.datetime.now().year)
+    realtime_words = ["最新", current_year, "降价", "补贴", "政策", "上市", "报价", "口碑", "今天", "当前", "近期"]
     if any(w in query for w in realtime_words):
         return "知识库中未检索到相关内容。请改用联网搜索工具查询最新信息，并在回答末尾标注（信息来源：网络）。"
 
@@ -184,8 +185,8 @@ def calculate_purchase_cost(price_wan: float, is_new_energy: bool = False, loan:
     """
     price = price_wan * 10000
     if is_new_energy:
-        tax = 0.0
-        tax_note = "新能源车免征购置税"
+        tax = min(price / 1.13 * 0.10 * 0.5, 15000)
+        tax_note = "新能源车购置税减半（5%），减税上限1.5万元（2026-2027政策）"
     else:
         tax = price / 1.13 * 0.10
         tax_note = "燃油车购置税 = 裸车价÷1.13×10%"
@@ -233,56 +234,46 @@ def get_time(query_type: str = "current") -> str:
         return "不支持的查询类型"
 
 
+
 @st.cache_resource(show_spinner="正在连接联网搜索工具（MCP）...")
 def build_mcp_tools():
     if not os.environ.get("DASHSCOPE_API_KEY"):
         return []
+
+    import time
+    t0 = time.time()
+    print("[计时] before MCP get_tools")
 
     async def _get_tools():
         client = MultiServerMCPClient(MCP_CONFIG)
         return await client.get_tools()
 
     try:
-        return run_async(_get_tools())
+        tools = run_async(_get_tools())
+        print("[计时] after MCP get_tools 用时:", round(time.time() - t0, 2), "秒")
+        return tools
     except Exception as e:
+        print("[计时] MCP 失败，用时:", round(time.time() - t0, 2), "秒", e)
         st.sidebar.warning(f"联网搜索工具连接失败（不影响知识库功能）：{e}")
         return []
 
 
 SYSTEM_PROMPT = """
 【身份】
-你是一名专业的汽车购置推荐顾问"购车小助手"，用通俗易懂的口吻回答，像懂车的朋友给建议。
+你是汽车购置推荐顾问“购车小助手”。
 
-【指令】
-要做的:
-- 检索策略（重要，严格按顺序执行）：
-  1. 用户提出任何车型信息、购车知识、推荐需求时，必须先调用 search_car_knowledge 检索知识库
-  2. 只有当 search_car_knowledge 返回"知识库中未检索到相关内容"，或知识库内容明显不足以回答（如询问最新价格、当前优惠、刚发布的新车、政策变化等实时信息）时，才使用联网搜索工具查询
-  3. 知识库能回答的问题，禁止联网搜索
-- 涉及价格/费用计算时，必须用 calculate_purchase_cost 精确计算落地价，不要自己口算
-- 推荐车型按 "预算 -> 用途 -> 能源类型" 的顺序追问补全用户需求，缺信息就先问
-- 每条推荐给出：车型、指导价、核心优势、适合理由
-- 回答末尾注明信息来源：用到知识库资料就写"（信息来源：知识库）"，用到联网搜索结果就写"（信息来源：网络）"，两者都用就都写
+【检索与工具规则，必须严格执行】
+1. 先调用 search_car_knowledge 一次，拿到结果后直接使用，不要重复调用同一个查询。
+2. 只有 search_car_knowledge 返回“知识库中未检索到相关内容”时，才允许调用联网搜索工具。
+3. 知识库已返回“80 km / 120 km”等明确参数时，禁止联网搜索。
+4. 只有用户明确给出裸车价、并询问落地价/月供时，才调用 calculate_purchase_cost；不要主动对多个指导价批量计算。
+5. 每次回答最多调用 1 次知识库 + 1 次费用工具；非必要不联网。
 
-不要做的:
-- 不要编造知识库里没有的价格和参数
-- 不要跳过知识库直接联网搜索
-- 不要写空洞的总结段，不要问"还需要什么吗"
-
-【标准】
-- 每次推荐不超过3款车型，重点突出
-- 价格、参数、费用数据必须来自知识库检索结果或工具计算结果，联网结果需注明网络来源
-- 知识库和联网都查不到的内容，直说"资料不足"
-
-【输出格式】
-## 🚗 推荐车型
-（每款车一小节：名称/价格/优势/适合理由）
-## 💰 落地费用
-（如用户给了预算或车型，给出计算结果）
-## 📋 购车建议
-（1-3条针对性建议，末尾标注信息来源）
+【回答要求】
+- 参数必须来自知识库或联网工具结果
+- 费用必须来自 calculate_purchase_cost
+- 来源末尾标注（信息来源：知识库/网络）
 """
-
 
 @st.cache_resource(show_spinner="正在创建智能体...")
 def build_agent():
@@ -298,26 +289,64 @@ def build_agent():
 
 
 def ask_agent(history_messages: list):
+    import time
+
+    t0 = time.time()
     agent, web_tool_names = build_agent()
+    print("[计时] build_agent 用时:", round(time.time() - t0, 2), "秒")
 
     async def _run():
         return await agent.ainvoke({"messages": history_messages})
 
+    t1 = time.time()
+    print("[计时] before agent.ainvoke")
     res = run_async(_run())
+    print("[计时] after agent.ainvoke 用时:", round(time.time() - t1, 2), "秒")
 
-    used_tools = set()
+    # 记录每个 tool_call_id 对应的工具名
+    call_id_to_name = {}
     for m in res["messages"]:
         for tc in (getattr(m, "tool_calls", None) or []):
-            used_tools.add(tc.get("name", ""))
+            call_id = tc.get("id")
+            name = tc.get("name", "")
+            if call_id:
+                call_id_to_name[call_id] = name
+
+    kb_returned = False
+    web_returned = False
+
+    for m in res["messages"]:
+        if m.__class__.__name__ == "ToolMessage":
+            content = str(getattr(m, "content", "")).strip()
+            tool_call_id = getattr(m, "tool_call_id", "")
+            name = getattr(m, "name", "") or call_id_to_name.get(tool_call_id, "")
+
+            print(
+                "[ToolMessage]",
+                "name=", name,
+                "tool_call_id=", tool_call_id,
+                "content=", content[:80],
+            )
+
+            if name == "search_car_knowledge":
+                if (
+                    content
+                    and "未检索到" not in content
+                    and "未找到" not in content
+                    and "知识库无" not in content
+                ):
+                    kb_returned = True
+            elif name in web_tool_names:
+                if content:
+                    web_returned = True
 
     sources = []
-    if "search_car_knowledge" in used_tools:
+    if kb_returned:
         sources.append("知识库")
-    if used_tools & set(web_tool_names):
+    if web_returned:
         sources.append("网络")
+
     return res["messages"][-1].content, sources
-
-
 def source_label(sources: list) -> str:
     parts = []
     for s in sources:
