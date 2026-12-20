@@ -2,14 +2,12 @@ from langchain_community.embeddings import DashScopeEmbeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 from mini_01_split import build_chunks
 import datetime
-
 text, chunks = build_chunks(300, 50)
 
 store = InMemoryVectorStore(
     embedding=DashScopeEmbeddings(model="text-embedding-v4")
 )
 store.add_texts(chunks)
-
 current_year = str(datetime.datetime.now().year)
 realtime_words = [
     "最新", current_year, "降价", "补贴", "政策",
