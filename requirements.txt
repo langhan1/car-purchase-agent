@@ -1,0 +1,16 @@
+# 汽车购置推荐智能助手 —— 最小依赖（Python 3.11 验证）
+# 建议：先按本清单安装；跑通后在本机 venv 执行
+#   .\venv\Scripts\python.exe -m pip freeze > requirements.txt
+# 生成锁定版本，避免"今天能跑、明天装不上"。
+langchain>=1.0,<2
+langchain-core
+langchain-community
+langchain-openai
+langchain-text-splitters
+langchain-mcp-adapters
+langgraph
+mcp
+dashscope
+streamlit
+pypdf
+python-dotenv

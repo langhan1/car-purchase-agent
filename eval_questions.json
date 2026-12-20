@@ -215,5 +215,30 @@
     "q": "2026 年车辆购置税减免最新政策？",
     "type": "web",
     "expect": []
+  },
+  {
+    "q": "比亚迪汉的轴距是多少？",
+    "type": "negative",
+    "expect": []
+  },
+  {
+    "q": "特斯拉 Model 3 的 CLTC 续航是多少？",
+    "type": "negative",
+    "expect": []
+  },
+  {
+    "q": "小鹏 P7 的电池容量多大？",
+    "type": "negative",
+    "expect": []
+  },
+  {
+    "q": "极氪 007 的快充时间是多久？",
+    "type": "negative",
+    "expect": []
+  },
+  {
+    "q": "理想 L6 的指导价区间是多少？",
+    "type": "negative",
+    "expect": []
   }
 ]
