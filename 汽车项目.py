@@ -365,13 +365,13 @@ def ensure_data_dir():
         os.makedirs(DATA_DIR)
 
 
-def save_session(nickname, personality, budget, messages, filename=None):
+def save_session(nickname, nature, budget, messages, filename=None):
     ensure_data_dir()
     if filename is None:
         filename = datetime.datetime.now().strftime("%Y%m%d%H%M%S%f") + ".json"
     data = {
         "nickname": nickname,
-        "personality": personality,
+        "nature": nature,
         "budget": budget,
         "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "messages": messages,
@@ -405,13 +405,13 @@ if "current_session_file" not in st.session_state:
 with st.sidebar:
     st.title("🚗 购车小助手")
     nickname = st.text_input("你的昵称", value=st.session_state.get("nickname", ""), placeholder="例如：老司机") or "车主朋友"
-    personality = st.text_area("购车偏好（性格）", value=st.session_state.get("personality", ""), placeholder="例如：务实家用 / 追求科技感 / 注重性价比") or "务实家用型"
+    nature = st.text_area("购车偏好（性格）", value=st.session_state.get("nature", ""), placeholder="例如：务实家用 / 追求科技感 / 注重性价比") or "务实家用型"
     budget = st.select_slider(
         "预算范围（万元）",
         options=["8万以内", "8-12万", "12-18万", "18-25万", "25-35万", "35万以上", "还没想好"],
         value=st.session_state.get("budget", "还没想好"),
     )
-    st.session_state.nickname, st.session_state.personality, st.session_state.budget = nickname, personality, budget
+    st.session_state.nickname, st.session_state.nature, st.session_state.budget = nickname, nature, budget
 
     st.divider()
 
@@ -464,7 +464,7 @@ with st.sidebar:
                 st.session_state.msg_list = data["messages"]
                 st.session_state.current_session_file = fname
                 st.session_state.nickname = data.get("nickname", nickname)
-                st.session_state.personality = data.get("personality", personality)
+                st.session_state.nature = data.get("nature", nature)
                 st.session_state.budget = data.get("budget", budget)
                 st.rerun()
         with col2:
@@ -490,7 +490,7 @@ if question:
     st.session_state.msg_list.append({"role": "user", "content": question})
 
     history_messages = [
-        {"role": "system", "content": f"用户昵称：{nickname}；购车偏好：{personality}；预算范围：{budget}。请结合这些信息推荐。"},
+        {"role": "system", "content": f"用户昵称：{nickname}；购车偏好：{nature}；预算范围：{budget}。请结合这些信息推荐。"},
     ]
     for item in st.session_state.msg_list:
         role = "user" if item["role"] == "user" else "assistant"
@@ -510,7 +510,7 @@ if question:
     st.session_state.msg_list.append({"role": "assistant", "content": answer, "sources": sources})
 
     st.session_state.current_session_file = save_session(
-        nickname, personality, budget,
+        nickname, nature, budget,
         st.session_state.msg_list,
         filename=st.session_state.current_session_file,
     )

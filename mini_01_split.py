@@ -7,7 +7,7 @@ def build_chunks(chunk_size=300,chunk_overlap=50):
     for f in sorted(os.listdir(UPLOAD_DIR)):
         p=os.path.join(UPLOAD_DIR,f)
         if f.endswith('.txt'):
-            docx=TextLoader(p,encoding='utf_8').load()
+            docx=TextLoader(p,encoding='utf-8').load()
         elif f.endswith('.pdf'):
             docx=PyPDFLoader(p,mode='single').load()
         else:
