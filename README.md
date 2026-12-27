@@ -208,7 +208,6 @@ python eval_rag.py --thresholds 0.55
 - 已修问题：新能源购置税（减半 5%、上限 1.5 万）、`2026` 硬编码改动态年份、来源标注改按 `ToolMessage` 实际返回内容判断、会话字段统一为 `nature`。
 - 评测补充：新增 5 条硬负样本、三阈值 sweep、逐条明细与 `eval_report.json`；将「21/23」「9/30→9/35」「负样本 5/5 误放行」写清口径。
 - 工程补充：修复 `requirements.txt` 缺失与 README 运行说明；补 `docs/threshold_sweep.svg`；整理 README。
-- 
 
 ## 6. 项目局限与改进方向
 
