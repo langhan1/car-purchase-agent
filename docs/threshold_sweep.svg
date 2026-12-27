@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400">
+  <rect width="760" height="400" fill="#ffffff"/>
+  <text x="30" y="32" font-family="Microsoft YaHei, Arial, sans-serif" font-size="17" font-weight="700" fill="#111827">阈值 sweep（35 条题库）：KB 命中率 / 负样本误放行率 / 兜底率</text>
+  <text x="30" y="53" font-family="Microsoft YaHei, Arial, sans-serif" font-size="12" fill="#6b7280">数据来源：eval_report.json（2026-12-20 12:52 本机运行）；KB 命中率分母 23，负样本分母 5，兜底率分母 35</text>
+  <line x1="70" y1="80" x2="70" y2="310" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="70" y1="310" x2="710" y2="310" stroke="#9ca3af" stroke-width="1"/>
+  <g font-family="Microsoft YaHei, Arial, sans-serif" font-size="11" fill="#6b7280">
+    <text x="62" y="314" text-anchor="end">0</text>
+    <text x="62" y="262" text-anchor="end">25</text>
+    <text x="62" y="210" text-anchor="end">50</text>
+    <text x="62" y="158" text-anchor="end">75</text>
+    <text x="62" y="106" text-anchor="end">100%</text>
+    <line x1="70" y1="255" x2="710" y2="255" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="70" y1="200" x2="710" y2="200" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="70" y1="145" x2="710" y2="145" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="70" y1="90" x2="710" y2="90" stroke="#e5e7eb" stroke-width="1"/>
+  </g>
+  <g font-family="Microsoft YaHei, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
+    <text x="155" y="326" font-weight="700">0.50</text>
+    <text x="375" y="326" font-weight="700">0.55</text>
+    <text x="595" y="326" font-weight="700">0.60</text>
+  </g>
+  <!-- 0.50: KB 100, neg 100, fallback 20 -->
+  <rect x="96" y="90" width="38" height="220" fill="#2563eb"/>
+  <text x="115" y="84" text-anchor="middle" font-family="Arial" font-size="12" fill="#1d4ed8">100</text>
+  <rect x="146" y="90" width="38" height="220" fill="#dc2626"/>
+  <text x="165" y="84" text-anchor="middle" font-family="Arial" font-size="12" fill="#b91c1c">100</text>
+  <rect x="196" y="266" width="38" height="44" fill="#f59e0b"/>
+  <text x="215" y="260" text-anchor="middle" font-family="Arial" font-size="12" fill="#b45309">20.0</text>
+  <!-- 0.55: KB 91.3, neg 100, fallback 25.7 -->
+  <rect x="316" y="99.1" width="38" height="210.9" fill="#2563eb"/>
+  <text x="335" y="93" text-anchor="middle" font-family="Arial" font-size="12" fill="#1d4ed8">91.3</text>
+  <rect x="366" y="90" width="38" height="220" fill="#dc2626"/>
+  <text x="385" y="84" text-anchor="middle" font-family="Arial" font-size="12" fill="#b91c1c">100</text>
+  <rect x="416" y="253.5" width="38" height="56.5" fill="#f59e0b"/>
+  <text x="435" y="247" text-anchor="middle" font-family="Arial" font-size="12" fill="#b45309">25.7</text>
+  <!-- 0.60: KB 87.0, neg 40, fallback 37.1 -->
+  <rect x="536" y="108.6" width="38" height="201.4" fill="#2563eb"/>
+  <text x="555" y="102" text-anchor="middle" font-family="Arial" font-size="12" fill="#1d4ed8">87.0</text>
+  <rect x="586" y="222" width="38" height="88" fill="#dc2626"/>
+  <text x="605" y="216" text-anchor="middle" font-family="Arial" font-size="12" fill="#b91c1c">40.0</text>
+  <rect x="636" y="228.3" width="38" height="81.7" fill="#f59e0b"/>
+  <text x="655" y="222" text-anchor="middle" font-family="Arial" font-size="12" fill="#b45309">37.1</text>
+  <!-- legend -->
+  <rect x="70" y="350" width="12" height="12" fill="#2563eb"/>
+  <text x="88" y="361" font-family="Microsoft YaHei, Arial, sans-serif" font-size="12" fill="#374151">KB 命中率（越高质量）</text>
+  <rect x="250" y="350" width="12" height="12" fill="#dc2626"/>
+  <text x="268" y="361" font-family="Microsoft YaHei, Arial, sans-serif" font-size="12" fill="#374151">负样本误放行率（越低越好；0.55 下 5/5）</text>
+  <rect x="520" y="350" width="12" height="12" fill="#f59e0b"/>
+  <text x="538" y="361" font-family="Microsoft YaHei, Arial, sans-serif" font-size="12" fill="#374151">兜底率（越低越少兜底）</text>
+  <text x="70" y="388" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11" fill="#6b7280">读法：0.50 命中最高但负样本 100% 误放行；0.55 负样本仍 100% 误放行；0.60 兜住 3/5 负样本，但 KB 命中降到 20/23、兜底升到 13/35。</text>
+</svg>
